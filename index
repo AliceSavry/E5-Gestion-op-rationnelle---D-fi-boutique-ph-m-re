@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Générateur d'Aléas - Summer Vibes</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f2f5;
+            text-align: center;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            width: 80%;
+            max-width: 600px;
+        }
+        #carte {
+            min-height: 150px;
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 2px dashed #007bff;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2em;
+            transition: all 0.3s ease;
+        }
+        h3 {
+            color: #333;
+            margin-top: 0;
+        }
+        strong {
+            color: #dc3545;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🎲 Aléas du Marché 🎲</h1>
+    <div id="carte">
+        <h3>Cliquez sur le bouton pour tirer une carte !</h3>
+    </div>
+    <button onclick="tirerAlea()">Tirer un aléa !</button>
+</div>
+
+<script>
+    const aleas = [
+        // DECK 1
+        "GUERRE DES PRIX : Le stand d'en face brade ses T-shirts ! Appliquez une remise de 20% sur les vôtres. ACTION : Calculez votre nouveau PV TTC et votre nouvelle marge en euros.",
+        "PROMO CONCURRENTE : Votre concurrent principal lance une offre '2 casquettes achetées, la 3ème à -50%'. ACTION : Proposez une contre-offre et calculez sa rentabilité.",
+        "RUPTURE CHEZ LE VOISIN : Le stand de boissons est en rupture de gourdes. ACTION : Augmentez le PV TTC de vos gourdes de 15%. Calculez la marge additionnelle.",
+        "IMITATION : Un concurrent lance des gobelets similaires, 1€ moins chers. ACTION : Justifiez si vous maintenez votre prix ou si vous vous alignez.",
+        "AVIS POSITIF : Un blogueur a adoré vos sandwiches frais. ACTION : Vous vendez 5 sandwiches de plus. Mettez à jour vos stocks.",
+        "HAUSSE FOURNISSEUR : Le PA HT de vos jus de fruits bio augmente de 10%. ACTION : Calculez le nouveau PA HT. Quel doit être le nouveau PV TTC pour garder le même taux de marque ?",
+        "GESTE COMMERCIAL FOURNISSEUR : Votre fournisseur vous offre -15% sur votre prochaine commande de barres de céréales. ACTION : Si vous commandez 50 barres, combien économisez-vous ?",
+        "DÉLAI DE LIVRAISON : Votre réassort de T-shirts est bloqué dans les embouteillages. ACTION : Estimez le manque à gagner si vous vendiez 10 T-shirts par heure.",
+        "NOUVEAU PRODUIT : Votre fournisseur propose des chapeaux de paille (PA HT : 14€, TVA 20%). ACTION : Acceptez-vous ? Si oui, fixez son PV TTC avec un taux de marque de 60%.",
+        "ERREUR DE LIVRAISON : Vous avez reçu 10 lunettes de soleil en moins. ACTION : Le fournisseur vous rembourse. Impact sur votre trésorerie et potentiel de vente ?",
+        "COUP DE CHAUD : La demande pour les jus et lunettes explose. ACTION : Augmentez leur PV TTC de 20% pour la prochaine heure. Calculez vos nouveaux prix.",
+        "LE BUZZ SUR LES RÉSEAUX : Un influenceur a posté une photo avec votre casquette. ACTION : Vous vendez 15 casquettes de plus. Mettez à jour vos stocks.",
+        "PRODUIT FLOP : Vos gobelets ne se vendent pas. ACTION : Proposez une offre promotionnelle et calculez son coût.",
+        "CLIENT GROS ACHETEUR : Un groupe veut 10 T-shirts et demande un prix. ACTION : Accordez 10% de remise sur le lot. Calculez le PV TTC total et la marge.",
+        "AVERSE SOUDAINE : La vente de lunettes est à l'arrêt. ACTION : Pour compenser, mettez en avant un autre produit. Lequel et pourquoi ?",
+        "CLIENT INDÉCIS : Un client hésite entre votre gourde et celle du voisin (2€ moins chère). ACTION : Donnez 3 arguments commerciaux non liés au prix.",
+        "L'HEURE DE L'APÉRO : Il est 18h. ACTION : Créez une 'Formule Apéro' (sandwich + jus) avec 10% de réduction. Calculez le PV TTC de la formule.",
+        "TAXE DU FESTIVAL : Les organisateurs prélèvent une taxe 'propreté' de 50€. ACTION : Intégrez cette charge fixe dans votre bilan final.",
+        "PANNE DE TPE : Votre terminal de paiement est en panne pour 1h. ACTION : Estimez le manque à gagner (30% de ventes en moins).",
+        "OPPORTUNITÉ PUBLICITAIRE : L'animateur propose une annonce micro pour 30€. ACTION : Acceptez-vous ? Calculez combien de ventes supplémentaires sont nécessaires pour la rentabiliser.",
+        "HAPPY HOUR : -20% sur un produit au choix pendant 30 min. ACTION : Choisissez le produit et calculez l'impact sur sa marge.",
+        "ERREUR DE CAISSE : Vous constatez un trou de 10€ dans la caisse. ACTION : Cette perte sera à déduire de votre bénéfice.",
+        "PRIME DE MOTIVATION : Vous vous accordez une prime de 20€ par membre si le CA dépasse 1500€ à mi-parcours. ACTION : L'avez-vous gagnée ? Si oui, c'est une charge.",
+        "COUP DE POUCE : Vous trouvez un billet de 20€. ACTION : Ajoutez 20€ à votre caisse. Quel impact sur le bénéfice ?",
+        "VISITE DE LA PRESSE : Une TV locale vous filme. ACTION : Vos ventes augmentent de 10% sur l'heure qui suit.",
+        "GESTE ÉCOLOGIQUE : Vous recevez un 'bon d'achat fournisseur' de 40€ pour votre stand éco-responsable. ACTION : Dépensez-le en réassort sans toucher à votre budget.",
+        "SOLIDARITÉ : Vous dépannez le stand voisin de 50€ de monnaie. ACTION : Votre caisse diminue temporairement. Pensez à les récupérer !",
+        "LE CLIENT MYSTÈRE : Un client mystère vous laisse un pourboire de 15€. ACTION : Ajoutez 15€ à votre caisse.",
+        "CHALLENGE DE VENTE : Gagnez une bouteille de 30€ si vous vendez 3 produits différents en 5 min. ACTION : C'est un gain exceptionnel si vous gagnez.",
+        "MÉTÉO CAPRICIEUSE : La vente de lunettes chute de 50%, celle de T-shirts augmente de 20%. ACTION : Ajustez vos prévisions.",
+        // DECK 2
+        "RETOUR PRODUIT : Un client rapporte un T-shirt défectueux. ACTION : Remboursez-le. Déduisez le CA, la marge, et considérez le PA HT comme une perte.",
+        "CLIENT INFLUENT : Une cliente demande -10% sur une gourde en échange d'une story Instagram. ACTION : Acceptez-vous ? Calculez le 'coût' de cette pub.",
+        "SONDAGE EXPRESS : Vos clients trouvent vos prix 'un peu élevés mais justifiés'. ACTION : Baissez-vous un prix ou gardez votre positionnement ? Justifiez.",
+        "RUPTURE SUR BEST-SELLER : Vous n'avez plus de casquettes. ACTION : Calculez le manque à gagner si vous auriez pu en vendre 10 de plus.",
+        "AVIS NÉGATIF : Un client se plaint de votre sandwich sur Facebook. ACTION : Offrez une barre de céréales à vos 5 prochains clients. Calculez le coût de ce geste.",
+        "OFFRE DE DÉSTOCKAGE FOURNISSEUR : Votre fournisseur propose 25 paires de lunettes à -30% sur le PA HT. ACTION : Calculez le nouveau PA HT. Quel sera le nouveau taux de marque si le PV TTC ne change pas ?",
+        "CHANGEMENT DE PACKAGING : Les nouveaux jus ont une consigne de 0,20€/bouteille. ACTION : Comment cela impacte-t-il votre budget d'achat et votre trésorerie ?",
+        "PRODUIT PREMIUM : Votre fournisseur propose un T-shirt premium (PA HT : 11€). ACTION : Calculez son PV TTC minimum pour un coefficient multiplicateur de 3.",
+        "QUALITÉ DÉCEVANTE : Vous déballez un carton et 5 gobelets sont cassés. ACTION : Calculez la valeur de cette perte (basée sur le PA HT).",
+        "PAIEMENT IMMÉDIAT EXIGÉ : Votre fournisseur exige un paiement comptant pour le prochain réassort. ACTION : Avez-vous les fonds pour commander ?",
+        "OFFRE GROUPÉE SPONTANÉE : Des clients demandent un pack 'T-shirt + Casquette'. ACTION : Créez ce pack avec 15% de remise. Calculez son PV TTC.",
+        "LE CALME AVANT LA TEMPÊTE : L'affluence baisse. ACTION : Lancez une 'Vente Flash' de -30% sur le produit qui se vend le moins.",
+        "OPTIMISATION DE L'ESPACE : Louez un portant supplémentaire pour 25€, augmentant les ventes de T-shirts de 10%. ACTION : Calculez si c'est rentable.",
+        "PARTENARIAT LOCAL : Le stand de crêpes fait votre pub. ACTION : Vous vendez 5 T-shirts de plus grâce à eux. Calculez la marge additionnelle.",
+        "SONDAGE DE PRIX : Des festivaliers estiment votre gourde 2€ trop chère. ACTION : Faut-il baisser le prix ? Argumentez en vous basant sur votre taux de marque.",
+        "CONTRÔLE D'HYGIÈNE : Un inspecteur passe. Tout est OK mais vous perdez 10 minutes de vente. ACTION : Pas d'impact direct, mais une leçon sur les normes.",
+        "PROLONGATION DU FESTIVAL : Le festival est prolongé d'une heure. ACTION : Estimez le CA et la marge que vous pouvez générer en plus.",
+        "TENTATIVE DE NÉGOCIATION : Un client veut votre gourde (PV TTC 36€) pour 25€ TTC. ACTION : Acceptez-vous ? Calculez le taux de marque à ce prix.",
+        "LE GROS LOT DE LA TOMBOLA : Votre stand doit offrir un bon d'achat de 50€. ACTION : C'est un coût publicitaire. Intégrez-le à votre bilan.",
+        "LA CHANSON DU FESTIVAL : Pendant 3 min, tout est à -10% sur votre stand. ACTION : Calculez rapidement le nouveau prix d'un produit phare.",
+        "LE RETOUR DU CLIENT FIDÈLE : Un client du matin revient et rachète une casquette. ACTION : La fidélisation paie ! Victoire morale.",
+        "ARTICLE PRESSE LOCALE : Un journaliste a photographié votre stand. ACTION : Vous vendez 5 articles de chaque en plus grâce à cette future pub.",
+        "L'ERREUR DE PRIX EN VOTRE FAVEUR : Vous vendez les barres de céréales 0,20€ plus cher que prévu. ACTION : Calculez la marge supplémentaire déjà générée.",
+        "LE VOLONTAIRE : Un ami vous aide pendant une heure de pointe. ACTION : Vous servez 20% de clients en plus. Calculez le CA additionnel.",
+        "LE TROC : Échangez 2 de vos casquettes (PA HT 12€) contre 2 T-shirts du voisin (son PA HT : 9€). ACTION : Calculez si l'échange est équitable.",
+        "L'OUBLI DU CONCURRENT : Le voisin a oublié d'afficher ses prix. ACTION : Vos ventes globales augmentent de 10% sur la prochaine heure.",
+        "LE CHALLENGE DE L'ORGANISATEUR : Gagnez 30€ de 'participation aux frais' si votre équipe a le plus beau sourire. ACTION : C'est un gain pur.",
+        "LA COMMANDE D'ENTREPRISE : Un stand voisin veut 10 gobelets pour son équipe. ACTION : Calculez la marge sur cette vente B2B.",
+        "LE CLIENT GÉNÉREUX : Un client vous laisse un pourboire de 5€. ACTION : Ajoutez-les à votre caisse. C'est du bénéfice pur.",
+        "PRÉVISION MÉTÉO PARFAITE : Vous aviez parfaitement anticipé la demande. ACTION : Félicitations pour votre bonne gestion des stocks !"
+    ];
+    let cartesTirees = [];
+
+    function tirerAlea() {
+        if (aleas.length === 0) {
+            document.getElementById('carte').innerHTML = "<h3>Toutes les cartes ont été tirées !<br>On remélange le paquet.</h3>";
+            // Réinitialiser le jeu si toutes les cartes sont passées
+            aleas.push(...cartesTirees);
+            cartesTirees = [];
+            return;
+        }
+
+        const index = Math.floor(Math.random() * aleas.length);
+        const carteChoisie = aleas.splice(index, 1)[0]; // Retire la carte du paquet principal
+        cartesTirees.push(carteChoisie); // Ajoute la carte au paquet des cartes déjà tirées
+
+        // Sépare le titre de l'action
+        const parts = carteChoisie.split('ACTION :');
+        const titre = `<h3>${parts[0]}</h3>`;
+        const action = `<p><strong>ACTION :</strong> ${parts[1]}</p>`;
+        
+        document.getElementById('carte').innerHTML = titre + action;
+    }
+</script>
+
+</body>
+</html>
